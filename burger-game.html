@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍔 漢堡組合大師 - 小朋友遊戲</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFCCBC 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 標題區 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #E65100;
+            text-shadow: 3px 3px 0 #FFE0B2;
+            margin-bottom: 10px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* 提示區 */
+        .hint-box {
+            background: linear-gradient(135deg, #81C784 0%, #4CAF50 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .hint-box .emoji {
+            font-size: 1.5rem;
+            margin: 0 5px;
+        }
+
+        /* 遊戲主區域 */
+        .game-area {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 食材區 */
+        .ingredients-panel {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            min-width: 280px;
+        }
+
+        .ingredients-panel h2 {
+            color: #FF6F00;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .ingredient {
+            background: linear-gradient(145deg, #FFF8E1, #FFE082);
+            border: 3px solid #FFB300;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .ingredient:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 179, 0, 0.4);
+        }
+
+        .ingredient:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .ingredient.dragging {
+            opacity: 0.5;
+            transform: scale(1.1);
+        }
+
+        .ingredient .icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .ingredient .name {
+            font-size: 1rem;
+            color: #5D4037;
+            font-weight: bold;
+        }
+
+        .ingredient.bun-top {
+            background: linear-gradient(145deg, #FFCC80, #FFB74D);
+            border-color: #FF9800;
+        }
+
+        .ingredient.bun-bottom {
+            background: linear-gradient(145deg, #FFCC80, #FFB74D);
+            border-color: #FF9800;
+        }
+
+        .ingredient.lettuce {
+            background: linear-gradient(145deg, #C8E6C9, #81C784);
+            border-color: #4CAF50;
+        }
+
+        .ingredient.tomato {
+            background: linear-gradient(145deg, #FFCDD2, #EF9A9A);
+            border-color: #F44336;
+        }
+
+        .ingredient.cheese {
+            background: linear-gradient(145deg, #FFF9C4, #FFF176);
+            border-color: #FBC02D;
+        }
+
+        .ingredient.patty {
+            background: linear-gradient(145deg, #D7CCC8, #A1887F);
+            border-color: #795548;
+        }
+
+        .ingredient.pickle {
+            background: linear-gradient(145deg, #DCEDC8, #AED581);
+            border-color: #8BC34A;
+        }
+
+        /* 自定義麵包造型 */
+        .bun-icon {
+            width: 60px;
+            height: 35px;
+            margin: 0 auto 8px;
+            position: relative;
+        }
+
+        .bun-icon.top {
+            background: linear-gradient(180deg, #F4A460 0%, #D2691E 100%);
+            border-radius: 50px 50px 5px 5px;
+            box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .bun-icon.top::before,
+        .bun-icon.top::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #FFF8DC;
+            border-radius: 50%;
+            top: 8px;
+        }
+
+        .bun-icon.top::before {
+            left: 15px;
+        }
+
+        .bun-icon.top::after {
+            right: 15px;
+        }
+
+        .sesame {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #FFF8DC;
+            border-radius: 50%;
+        }
+
+        .sesame:nth-child(1) {
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .sesame:nth-child(2) {
+            top: 12px;
+            left: 30%;
+        }
+
+        .sesame:nth-child(3) {
+            top: 12px;
+            right: 30%;
+        }
+
+        .bun-icon.bottom {
+            background: linear-gradient(180deg, #D2691E 0%, #8B4513 100%);
+            border-radius: 5px 5px 8px 8px;
+            height: 20px;
+            box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.2);
+        }
+
+        /* 堆疊區的麵包造型 */
+        .stacked-bun {
+            width: 120px;
+            margin: 2px auto;
+        }
+
+        .stacked-bun.top {
+            height: 50px;
+            background: linear-gradient(180deg, #F4A460 0%, #D2691E 100%);
+            border-radius: 80px 80px 8px 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2), inset 0 -8px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .stacked-bun.top::before {
+            content: '• • •';
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #FFF8DC;
+            font-size: 16px;
+            letter-spacing: 8px;
+        }
+
+        .stacked-bun.bottom {
+            height: 25px;
+            background: linear-gradient(180deg, #D2691E 0%, #8B4513 100%);
+            border-radius: 8px 8px 12px 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2), inset 0 3px 8px rgba(255, 255, 255, 0.15);
+        }
+
+        /* 組合區 */
+        .build-panel {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            min-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .build-panel h2 {
+            color: #FF6F00;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .burger-stack {
+            min-height: 350px;
+            width: 250px;
+            background: linear-gradient(to bottom, #FAFAFA 0%, #F5F5F5 100%);
+            border: 4px dashed #BDBDBD;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .burger-stack.drag-over {
+            border-color: #4CAF50;
+            background: linear-gradient(to bottom, #E8F5E9 0%, #C8E6C9 100%);
+        }
+
+        .stacked-item {
+            font-size: 4rem;
+            line-height: 1;
+            animation: dropIn 0.4s ease-out;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes dropIn {
+            0% {
+                transform: translateY(-50px) scale(1.3);
+                opacity: 0;
+            }
+
+            70% {
+                transform: translateY(5px) scale(0.95);
+            }
+
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .placeholder-text {
+            color: #9E9E9E;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* 控制按鈕 */
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-undo {
+            background: linear-gradient(135deg, #90CAF9 0%, #42A5F5 100%);
+            color: white;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #FFAB91 0%, #FF7043 100%);
+            color: white;
+        }
+
+        .btn-done {
+            background: linear-gradient(135deg, #A5D6A7 0%, #66BB6A 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 完成動畫 */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .celebration.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .celebration h2 {
+            font-size: 3rem;
+            color: #FFD54F;
+            text-shadow: 3px 3px 0 #FF6F00;
+            margin-bottom: 20px;
+            animation: celebrate 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes celebrate {
+            from {
+                transform: scale(1) rotate(-3deg);
+            }
+
+            to {
+                transform: scale(1.1) rotate(3deg);
+            }
+        }
+
+        .celebration .burger-display {
+            font-size: 5rem;
+            margin: 20px 0;
+        }
+
+        .celebration .btn {
+            margin-top: 20px;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD54F;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .hint-box {
+                font-size: 1rem;
+                padding: 12px 15px;
+            }
+
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .ingredients-panel,
+            .build-panel {
+                width: 100%;
+                max-width: 350px;
+            }
+
+            .ingredient .icon {
+                font-size: 2.5rem;
+            }
+
+            .stacked-item {
+                font-size: 3rem;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="game-container">
+        <!-- 標題 -->
+        <div class="header">
+            <h1>🍔 漢堡組合大師 🍔</h1>
+        </div>
+
+        <!-- 提示區 -->
+        <div class="hint-box" id="hintBox">
+            <span class="emoji">👆</span>
+            把食材拖到右邊來組合漢堡吧！先放麵包底喔～
+            <span class="emoji">👆</span>
+        </div>
+
+        <!-- 遊戲區 -->
+        <div class="game-area">
+            <!-- 食材選擇 -->
+            <div class="ingredients-panel">
+                <h2>🥗 食材區</h2>
+                <div class="ingredients-grid">
+                    <div class="ingredient bun-top" draggable="true" data-type="bun-top" data-emoji="bun-top"
+                        data-name="麵包頂">
+                        <div class="bun-icon top">
+                            <span class="sesame"></span>
+                            <span class="sesame"></span>
+                            <span class="sesame"></span>
+                        </div>
+                        <span class="name">麵包頂</span>
+                    </div>
+                    <div class="ingredient bun-bottom" draggable="true" data-type="bun-bottom" data-emoji="bun-bottom"
+                        data-name="麵包底">
+                        <div class="bun-icon bottom"></div>
+                        <span class="name">麵包底</span>
+                    </div>
+                    <div class="ingredient lettuce" draggable="true" data-type="middle" data-emoji="🥬" data-name="生菜"
+                        data-category="veg">
+                        <span class="icon">🥬</span>
+                        <span class="name">生菜</span>
+                    </div>
+                    <div class="ingredient tomato" draggable="true" data-type="middle" data-emoji="🍅" data-name="番茄"
+                        data-category="veg">
+                        <span class="icon">🍅</span>
+                        <span class="name">番茄</span>
+                    </div>
+                    <div class="ingredient cheese" draggable="true" data-type="middle" data-emoji="🧀" data-name="起司"
+                        data-category="other">
+                        <span class="icon">🧀</span>
+                        <span class="name">起司</span>
+                    </div>
+                    <div class="ingredient patty" draggable="true" data-type="middle" data-emoji="🥩" data-name="肉排"
+                        data-category="meat">
+                        <span class="icon">🥩</span>
+                        <span class="name">肉排</span>
+                    </div>
+                    <div class="ingredient pickle" draggable="true" data-type="middle" data-emoji="🥒" data-name="酸黃瓜"
+                        data-category="veg">
+                        <span class="icon">🥒</span>
+                        <span class="name">酸黃瓜</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 漢堡組合區 -->
+            <div class="build-panel">
+                <h2>🍔 我的漢堡</h2>
+                <div class="burger-stack" id="burgerStack">
+                    <div class="placeholder-text">把食材拖到這裡！</div>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-undo" id="undoBtn" disabled>
+                        ⬅️ 上一步
+                    </button>
+                    <button class="btn btn-reset" id="resetBtn">
+                        🔄 重新開始
+                    </button>
+                    <button class="btn btn-done" id="doneBtn" disabled>
+                        ✅ 完成！
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 完成慶祝 -->
+    <div class="celebration hidden" id="celebration">
+        <h2>🎉 太棒了！🎉</h2>
+        <div class="burger-display" id="finalBurger"></div>
+        <p style="color: white; font-size: 1.5rem;">你做了一個超棒的漢堡！</p>
+        <button class="btn btn-reset" onclick="resetGame()">🔄 再做一個</button>
+    </div>
+
+    <script>
+        // 遊戲狀態
+        let burgerStack = [];
+        let hasBunTop = false;
+        let hasBunBottom = false;
+
+        // DOM 元素
+        const burgerStackEl = document.getElementById('burgerStack');
+        const hintBox = document.getElementById('hintBox');
+        const undoBtn = document.getElementById('undoBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const doneBtn = document.getElementById('doneBtn');
+        const celebration = document.getElementById('celebration');
+        const finalBurger = document.getElementById('finalBurger');
+
+        // 提示訊息
+        const hints = {
+            start: '👆 把食材拖到右邊來組合漢堡吧！先放麵包底喔～ 👆',
+            needBunBottom: '🟤 要先放麵包底才能開始組合喔！',
+            freeStyle: '🎨 太棒了！現在自由加配料吧！記得要有🥩肉＋🥬菜，營養才均衡喔！',
+            needMeat: '🥩 還沒有放肉喔！加點肉才有力氣！',
+            needVeg: '🥬 還沒有放菜喔！加點菜才健康！',
+            canFinish: '🥗 有肉有菜營養棒棒！放上麵包頂就完成囉～',
+            complete: '🎉 漢堡完成！點擊「完成」按鈕來慶祝吧！',
+            needIngredients: '🍽️ 還沒有放配料喔！要加肉和菜才能完成漢堡～'
+        };
+
+        // 更新提示
+        function updateHint(key) {
+            hintBox.innerHTML = hints[key];
+            hintBox.style.animation = 'none';
+            setTimeout(() => hintBox.style.animation = 'pulse 2s ease-in-out infinite', 10);
+        }
+
+        // 更新按鈕狀態
+        function updateButtons() {
+            undoBtn.disabled = burgerStack.length === 0;
+            doneBtn.disabled = !hasBunTop || !hasBunBottom;
+        }
+
+        // 渲染漢堡
+        function renderBurger() {
+            burgerStackEl.innerHTML = '';
+
+            if (burgerStack.length === 0) {
+                burgerStackEl.innerHTML = '<div class="placeholder-text">把食材拖到這裡！</div>';
+                updateHint('start');
+            } else {
+                // 從底部到頂部顯示（反轉順序）
+                [...burgerStack].reverse().forEach(item => {
+                    burgerStackEl.appendChild(createStackedItem(item));
+                });
+
+                // 更新提示
+                if (!hasBunBottom) {
+                    updateHint('needBunBottom');
+                } else if (!hasBunTop) {
+                    // 檢查營養狀態
+                    const hasMeat = burgerStack.some(item => item.category === 'meat');
+                    const hasVeg = burgerStack.some(item => item.category === 'veg');
+
+                    if (burgerStack.length === 1) {
+                        updateHint('freeStyle');
+                    } else if (!hasMeat && !hasVeg) {
+                        updateHint('freeStyle');
+                    } else if (!hasMeat) {
+                        updateHint('needMeat');
+                    } else if (!hasVeg) {
+                        updateHint('needVeg');
+                    } else {
+                        updateHint('canFinish');
+                    }
+                } else {
+                    updateHint('complete');
+                }
+            }
+
+            updateButtons();
+        }
+
+        // 創建堆疊項目
+        function createStackedItem(item) {
+            const div = document.createElement('div');
+
+            if (item.emoji === 'bun-top') {
+                div.className = 'stacked-item stacked-bun top';
+            } else if (item.emoji === 'bun-bottom') {
+                div.className = 'stacked-item stacked-bun bottom';
+            } else {
+                div.className = 'stacked-item';
+                div.textContent = item.emoji;
+            }
+            div.title = item.name;
+            return div;
+        }
+
+        // 添加食材
+        function addIngredient(type, emoji, name, category) {
+            // 驗證邏輯：先麵包底 → 配料 → 麵包頂
+            if (type === 'bun-bottom') {
+                if (hasBunBottom) {
+                    shakeHint('已經有麵包底了喔！');
+                    return false;
+                }
+                hasBunBottom = true;
+            } else if (type === 'bun-top') {
+                if (!hasBunBottom) {
+                    shakeHint('要先放麵包底喔！🟤');
+                    return false;
+                }
+                // 檢查是否有放配料
+                const hasMiddle = burgerStack.some(item => item.type === 'middle');
+                if (!hasMiddle) {
+                    shakeHint('要先加配料喔！漢堡不能空空的～🍽️');
+                    return false;
+                }
+                if (hasBunTop) {
+                    shakeHint('已經有麵包頂了喔！');
+                    return false;
+                }
+                hasBunTop = true;
+            } else if (type === 'middle') {
+                if (!hasBunBottom) {
+                    shakeHint('要先放麵包底喔！🟤');
+                    return false;
+                }
+                if (hasBunTop) {
+                    shakeHint('漢堡已經完成了！如果要修改請按「上一步」');
+                    return false;
+                }
+            }
+
+            burgerStack.push({ type, emoji, name, category });
+            renderBurger();
+            return true;
+        }
+
+        // 提示抖動效果
+        function shakeHint(message) {
+            hintBox.innerHTML = '⚠️ ' + message;
+            hintBox.style.background = 'linear-gradient(135deg, #FFAB91 0%, #FF7043 100%)';
+            hintBox.style.animation = 'none';
+
+            setTimeout(() => {
+                hintBox.style.animation = 'shake 0.5s ease';
+            }, 10);
+
+            setTimeout(() => {
+                hintBox.style.background = 'linear-gradient(135deg, #81C784 0%, #4CAF50 100%)';
+                renderBurger();
+            }, 2000);
+        }
+
+        // 添加抖動動畫
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                20% { transform: translateX(-10px); }
+                40% { transform: translateX(10px); }
+                60% { transform: translateX(-10px); }
+                80% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 上一步
+        function undo() {
+            if (burgerStack.length > 0) {
+                const removed = burgerStack.pop();
+                if (removed.type === 'bun-top') hasBunTop = false;
+                if (removed.type === 'bun-bottom') hasBunBottom = false;
+                renderBurger();
+            }
+        }
+
+        // 重新開始
+        function resetGame() {
+            burgerStack = [];
+            hasBunTop = false;
+            hasBunBottom = false;
+            celebration.classList.add('hidden');
+            renderBurger();
+        }
+
+        // 完成遊戲
+        function finishGame() {
+            if (hasBunTop && hasBunBottom) {
+                // 檢查營養狀態
+                const hasMeat = burgerStack.some(item => item.category === 'meat');
+                const hasVeg = burgerStack.some(item => item.category === 'veg');
+
+                let nutritionMessage = '';
+                if (!hasMeat && !hasVeg) {
+                    nutritionMessage = '❌ 漢堡裡沒有肉也沒有菜，下次記得加喔！';
+                } else if (!hasMeat) {
+                    nutritionMessage = '🥩 漢堡裡沒有肉，下次加點肉會更有力氣！';
+                } else if (!hasVeg) {
+                    nutritionMessage = '🥬 漢堡裡沒有菜，下次加點菜會更健康！';
+                } else {
+                    nutritionMessage = '🌟 有肉有菜營養均衡，你真棒！';
+                }
+
+                // 顯示完成的漢堡（將 bun-top 和 bun-bottom 轉換為 emoji）
+                const displayEmojis = [...burgerStack].reverse().map(item => {
+                    if (item.emoji === 'bun-top') return '🍔';
+                    if (item.emoji === 'bun-bottom') return '🟤';
+                    return item.emoji;
+                }).join('');
+
+                finalBurger.innerHTML = displayEmojis;
+
+                // 更新慶祝訊息
+                document.querySelector('.celebration p').innerHTML = nutritionMessage;
+
+                // 添加彩色紙屑
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    confetti.style.background = ['#FFD54F', '#FF7043', '#66BB6A', '#42A5F5', '#AB47BC'][Math.floor(Math.random() * 5)];
+                    celebration.appendChild(confetti);
+                }
+
+                celebration.classList.remove('hidden');
+            }
+        }
+
+        // 拖曳事件 - 食材
+        document.querySelectorAll('.ingredient').forEach(ingredient => {
+            ingredient.addEventListener('dragstart', (e) => {
+                e.target.classList.add('dragging');
+                e.dataTransfer.setData('type', e.target.dataset.type);
+                e.dataTransfer.setData('emoji', e.target.dataset.emoji);
+                e.dataTransfer.setData('name', e.target.dataset.name);
+                e.dataTransfer.setData('category', e.target.dataset.category || '');
+            });
+
+            ingredient.addEventListener('dragend', (e) => {
+                e.target.classList.remove('dragging');
+            });
+        });
+
+        // 拖曳事件 - 組合區
+        burgerStackEl.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            burgerStackEl.classList.add('drag-over');
+        });
+
+        burgerStackEl.addEventListener('dragleave', () => {
+            burgerStackEl.classList.remove('drag-over');
+        });
+
+        burgerStackEl.addEventListener('drop', (e) => {
+            e.preventDefault();
+            burgerStackEl.classList.remove('drag-over');
+
+            const type = e.dataTransfer.getData('type');
+            const emoji = e.dataTransfer.getData('emoji');
+            const name = e.dataTransfer.getData('name');
+            const category = e.dataTransfer.getData('category');
+
+            addIngredient(type, emoji, name, category);
+        });
+
+        // 按鈕事件
+        undoBtn.addEventListener('click', undo);
+        resetBtn.addEventListener('click', resetGame);
+        doneBtn.addEventListener('click', finishGame);
+
+        // 初始化
+        renderBurger();
+    </script>
+</body>
+
+</html>
